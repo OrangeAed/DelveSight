@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Battlefield</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="offline">
+  <header>
+    <h1>Battlefield</h1>
+    <span id="status">Connecting…</span>
+  </header>
+
+  <div class="board-area"><canvas id="board"></canvas></div>
+  <p id="toast" role="status"></p>
+
+  <div class="pad">
+    <button data-type="turn" data-direction="left">↶<small>Turn</small></button>
+    <button data-type="move" data-direction="forward">▲<small>Forward</small></button>
+    <button data-type="turn" data-direction="right">↷<small>Turn</small></button>
+    <button data-type="move" data-direction="left">◀<small>Sidestep</small></button>
+    <button data-type="move" data-direction="back">▼<small>Back</small></button>
+    <button data-type="move" data-direction="right">▶<small>Sidestep</small></button>
+  </div>
+
+  <script type="module" src="/static/player.js"></script>
+</body>
+</html>

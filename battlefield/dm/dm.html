@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Battlefield – DM</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="dm offline">
+  <header>
+    <h1>Battlefield – DM</h1>
+    <span id="status">Connecting…</span>
+  </header>
+
+  <main>
+    <div class="board-area"><canvas id="board"></canvas></div>
+    <aside>
+      <img id="qr" alt="QR code for players to join" hidden>
+      <select id="url" aria-label="Network address players connect to" hidden></select>
+      <p id="join-help" class="hint">Looking for your network…</p>
+      <p>Player devices connected: <strong id="players">0</strong></p>
+      <p class="hint">Move the test token with W A S D, turn with Q and E (or use the arrow keys).</p>
+    </aside>
+  </main>
+
+  <script type="module" src="/dm/dm.js"></script>
+</body>
+</html>
