@@ -1,3 +1,5 @@
 .venv/
 __pycache__/
 .pytest_cache/
+battlefield_state.json
+battlefield_state.json.tmp

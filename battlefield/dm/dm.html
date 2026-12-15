@@ -20,7 +20,27 @@
       <select id="url" aria-label="Network address players connect to" hidden></select>
       <p id="join-help" class="hint">Looking for your network…</p>
       <p>Player devices connected: <strong id="players">0</strong></p>
-      <p class="hint">Move the test token with W A S D, turn with Q and E (or use the arrow keys).</p>
+      <section class="dm-tool">
+        <h2>Borders</h2>
+        <div class="tool-buttons">
+          <button type="button" data-border="wall" class="active">Wall</button>
+          <button type="button" data-border="window">Window</button>
+          <button type="button" data-border="door">Door</button>
+          <button type="button" data-border="erase">Erase</button>
+        </div>
+        <p id="border-help" class="hint">Click a border to place a wall.</p>
+      </section>
+      <section class="dm-tool">
+        <h2>Tokens</h2>
+        <form id="token-form">
+          <input id="token-name" name="name" maxlength="40" placeholder="Token name" required>
+          <input id="token-color" name="color" type="color" value="#e0704f" aria-label="Token color">
+          <label><input id="token-hidden" name="hidden" type="checkbox"> Hidden</label>
+          <button type="submit">Add token</button>
+        </form>
+        <div id="token-list"></div>
+      </section>
+      <p class="hint">Select a token to move it, then click a square. W A S D and Q/E also control Hero.</p>
     </aside>
   </main>
 

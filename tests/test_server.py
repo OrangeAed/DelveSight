@@ -1,6 +1,7 @@
 """Server behaviour, including who is allowed to reach the DM screen."""
 
 import pytest
+from battlefield.game import Game
 from starlette.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
@@ -87,3 +88,55 @@ def test_junk_messages_are_ignored(junk):
         player.send_bytes(b"\x00\x01")
         player.send_json({"type": "ping"})
         assert player.receive_json() == {"type": "pong"}
+
+
+def test_dm_can_edit_borders_tokens_and_hidden_state():
+    game = Game()
+    app = create_app(game)
+    laptop = browser(app, LAPTOP, "127.0.0.1:8000")
+    with laptop.websocket_connect("/ws/dm", headers={"Host": "127.0.0.1:8000"}) as dm:
+        next_state(dm)
+        dm.send_json({"type": "set_border", "side": "h", "x": 3, "y": 4, "kind": "door"})
+        door_state = next_state(dm, lambda s: "h:3:4" in {
+            f"{b['side']}:{b['x']}:{b['y']}" for b in s["borders"]
+        })
+        door = next(
+            border for border in door_state["borders"]
+            if border["side"] == "h" and border["x"] == 3 and border["y"] == 4
+        )
+        assert door["kind"] == "door" and door["open"] is False
+
+        dm.send_json({
+            "type": "add_token", "name": "Goblin",
+            "x": 2, "y": 3, "color": "#55aa55", "hidden": True,
+        })
+        added = next_state(dm, lambda s: any(t["name"] == "Goblin" for t in s["tokens"]))
+        goblin = next(token for token in added["tokens"] if token["name"] == "Goblin")
+        dm.send_json({"type": "move_token", "token_id": goblin["id"], "x": 5, "y": 6})
+        moved = next_state(dm, lambda s: any(
+            t["id"] == goblin["id"] and t["x"] == 5 and t["y"] == 6
+            for t in s["tokens"]
+        ))
+        assert moved
+
+        dm.send_json({"type": "set_token_hidden", "token_id": goblin["id"], "hidden": False})
+        next_state(dm, lambda s: any(
+            t["id"] == goblin["id"] and t["hidden"] is False
+            for t in s["tokens"]
+        ))
+        dm.send_json({"type": "remove_token", "token_id": goblin["id"]})
+        next_state(dm, lambda s: not any(t["id"] == goblin["id"] for t in s["tokens"]))
+
+
+def test_player_commands_cannot_edit_map():
+    game = Game()
+    app = create_app(game)
+    phone = browser(app, PHONE, "192.168.1.23:8000")
+    with phone.websocket_connect("/ws/player", headers={"Host": "192.168.1.23:8000"}) as player:
+        next_state(player)
+        player.send_json({"type": "set_border", "side": "v", "x": 1, "y": 1, "kind": "wall"})
+        player.send_json({"type": "add_token", "name": "Forbidden", "x": 1, "y": 1, "color": "#000"})
+        player.send_json({"type": "ping"})
+        assert player.receive_json() == {"type": "pong"}
+        assert game.borders == {}
+        assert len(game.tokens) == 1

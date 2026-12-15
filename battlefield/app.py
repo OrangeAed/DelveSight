@@ -113,18 +113,70 @@ class Hub:
 
         if kind == "ping":
             client.outbox.put_nowait({"type": "pong"})
-        elif kind == "move" and isinstance(direction, str) and direction in MOVES:
+        elif not client.dm and kind == "move" and isinstance(direction, str) and direction in MOVES:
             if self.game.move("hero", direction):
                 self.broadcast_state()
             else:
                 client.outbox.put_nowait({"type": "blocked", "message": "You can't move there"})
-        elif kind == "turn" and isinstance(direction, str) and direction in TURNS:
+        elif not client.dm and kind == "turn" and isinstance(direction, str) and direction in TURNS:
             self.game.turn("hero", direction)
             self.broadcast_state()
+        elif client.dm and kind == "set_border":
+            side = message.get("side")
+            x = message.get("x")
+            y = message.get("y")
+            border_kind = message.get("kind")
+            if (
+                isinstance(side, str)
+                and isinstance(x, int)
+                and isinstance(y, int)
+                and isinstance(border_kind, str)
+                and self.game.set_border(side, x, y, border_kind)
+            ):
+                self.broadcast_state()
+        elif client.dm and kind == "add_token":
+            name = message.get("name")
+            x = message.get("x")
+            y = message.get("y")
+            color = message.get("color")
+            hidden = message.get("hidden", False)
+            if (
+                isinstance(name, str)
+                and isinstance(x, int)
+                and isinstance(y, int)
+                and isinstance(color, str)
+                and isinstance(hidden, bool)
+                and self.game.add_token(name, x, y, color, hidden)
+            ):
+                self.broadcast_state()
+        elif client.dm and kind == "remove_token":
+            token_id = message.get("token_id")
+            if isinstance(token_id, str) and self.game.remove_token(token_id):
+                self.broadcast_state()
+        elif client.dm and kind == "move_token":
+            token_id = message.get("token_id")
+            x = message.get("x")
+            y = message.get("y")
+            if (
+                isinstance(token_id, str)
+                and isinstance(x, int)
+                and isinstance(y, int)
+                and self.game.move_token(token_id, x, y)
+            ):
+                self.broadcast_state()
+        elif client.dm and kind == "set_token_hidden":
+            token_id = message.get("token_id")
+            hidden = message.get("hidden")
+            if (
+                isinstance(token_id, str)
+                and isinstance(hidden, bool)
+                and self.game.set_token_hidden(token_id, hidden)
+            ):
+                self.broadcast_state()
 
 
 def create_app(game: Game | None = None, port: int = 8000, open_browser: bool = False) -> FastAPI:
-    hub = Hub(game or Game())
+    hub = Hub(game or Game(save_path=PACKAGE_DIR.parent / "battlefield_state.json"))
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):

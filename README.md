@@ -1,6 +1,20 @@
-# D&D battlefield: milestone 1
+# DelveSight
 
-A phone on your Wi-Fi moves a test token, and your laptop shows it move live.
+This project aims to have an immersive and frictionless experience for D&D players to see and interact with their surroundings. Players will see through their character's eyes and move as their character moves. The DM will run the program on their machine and be able to view the whole battlefield as well as spectate a player or enemy.
+
+## Current Features
+
+The program currently runs and creates a server on the DM's machine that opens a simple grid battlefield for everyone to view. Players can join either with a phone or laptop and see the identical battlefield. There is a token on the battlefield that can be moved by anyone that updates across everyone's screens live.
+
+## Roadmap
+
+### Milestone 2: DM Map
+
+- DM can paint walls, windows, and doors on the borders between squares.
+- Walls and windows block movement; doors can be toggled open or closed.
+- DM can add, remove, move, hide, and show tokens.
+- Hidden tokens are shown translucently on the DM screen and omitted from player views.
+- Map state is saved automatically and restored after a restart.
 
 ## Run it (Windows 11)
 

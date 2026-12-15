@@ -3,11 +3,12 @@
 export function createBoard(canvas) {
   const container = canvas.parentElement;
   let state = null;
+  let cell = 1;
 
   function draw() {
     if (!state) return;
     const { width, height, tokens } = state;
-    const cell = Math.floor(
+    cell = Math.floor(
       Math.min(container.clientWidth / width, container.clientHeight / height),
     );
     if (cell < 1) return;
@@ -27,6 +28,7 @@ export function createBoard(canvas) {
       }
     }
 
+    drawBorders(ctx, state.borders || [], width, height, cell);
     for (const token of tokens) drawToken(ctx, token, cell);
   }
 
@@ -37,11 +39,65 @@ export function createBoard(canvas) {
       state = newState;
       draw();
     },
+    state() {
+      return state;
+    },
+    cellFromEvent(event) {
+      if (!state) return null;
+      const rect = canvas.getBoundingClientRect();
+      const localX = event.clientX - rect.left;
+      const localY = event.clientY - rect.top;
+      const x = Math.floor(localX / cell);
+      const y = Math.floor(localY / cell);
+      if (x < 0 || x >= state.width || y < 0 || y >= state.height) return null;
+      return { x, y };
+    },
+    borderFromEvent(event) {
+      if (!state) return null;
+      const rect = canvas.getBoundingClientRect();
+      const localX = event.clientX - rect.left;
+      const localY = event.clientY - rect.top;
+      const verticalDistance = Math.abs((localX / cell) - Math.round(localX / cell));
+      const horizontalDistance = Math.abs((localY / cell) - Math.round(localY / cell));
+      if (verticalDistance <= horizontalDistance) {
+        const x = Math.max(0, Math.min(state.width, Math.round(localX / cell)));
+        const y = Math.max(0, Math.min(state.height - 1, Math.floor(localY / cell)));
+        return { side: "v", x, y };
+      }
+      const x = Math.max(0, Math.min(state.width - 1, Math.floor(localX / cell)));
+      const y = Math.max(0, Math.min(state.height, Math.round(localY / cell)));
+      return { side: "h", x, y };
+    },
   };
+}
+
+function drawBorders(ctx, borders, width, height, cell) {
+  for (const border of borders) {
+    ctx.save();
+    ctx.lineWidth = border.kind === "window" ? 3 : 5;
+    ctx.strokeStyle =
+      border.kind === "wall" ? "#111318"
+      : border.kind === "window" ? "#66c2d5"
+      : border.open ? "#d5b25a" : "#f0c36a";
+    if (border.kind === "door" && border.open) {
+      ctx.setLineDash([cell * 0.18, cell * 0.12]);
+    }
+    ctx.beginPath();
+    if (border.side === "v") {
+      ctx.moveTo(border.x * cell, border.y * cell);
+      ctx.lineTo(border.x * cell, (border.y + 1) * cell);
+    } else {
+      ctx.moveTo(border.x * cell, border.y * cell);
+      ctx.lineTo((border.x + 1) * cell, border.y * cell);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
 }
 
 function drawToken(ctx, token, cell) {
   ctx.save();
+  if (token.hidden) ctx.globalAlpha = 0.35;
   ctx.translate((token.x + 0.5) * cell, (token.y + 0.5) * cell);
 
   ctx.fillStyle = token.color;
@@ -59,5 +115,14 @@ function drawToken(ctx, token, cell) {
   ctx.closePath();
   ctx.fill();
 
+  if (cell >= 36) {
+    ctx.rotate(-(token.facing * Math.PI) / 4);
+    ctx.fillStyle = "#ffffff";
+    ctx.globalAlpha = token.hidden ? 0.35 : 1;
+    ctx.font = `600 ${Math.max(9, Math.floor(cell * 0.16))}px system-ui`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.fillText(token.name, 0, cell * 0.42);
+  }
   ctx.restore();
 }
